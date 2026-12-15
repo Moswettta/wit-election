@@ -1,0 +1,28 @@
+# Women in Tech (WIT) - Frontend hardening
+
+# Deny access to sensitive files
+<FilesMatch "\.(sql|env|log|ini|bak|config)$">
+    Require all denied
+</FilesMatch>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Disable directory listing
+Options -Indexes
+
+# Protect against some common attacks
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Block script injection in query string
+    RewriteCond %{QUERY_STRING} (<|%3C).*script.*(>|%3E) [NC,OR]
+    RewriteCond %{QUERY_STRING} GLOBALS(=|[|%[0-9A-Z]{0,2}) [OR]
+    RewriteCond %{QUERY_STRING} _REQUEST(=|[|%[0-9A-Z]{0,2})
+    RewriteRule .* - [F]
+</IfModule>
